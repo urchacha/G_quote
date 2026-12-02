@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>견적서 작성</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="gplus-sso.js"></script>
 <!-- 설정은 같은 폴더의 config.js 에서 읽습니다 (없으면 첫 화면에서 저장 방식을 선택) -->
 <script src="config.js"></script>
 <script>
@@ -691,7 +692,7 @@ async function boot() {
     showOnly('#connectView'); return;
   }
   if (!window.supabase) { toast('Supabase 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하세요.', true); showOnly('#connectView'); return; }
-  try { sb = window.supabase.createClient(c.url, c.key); }
+  try { sb = window.supabase.createClient(c.url, c.key, window.GPLUS_SSO && GPLUS_SSO.options); }
   catch (e) { fail(e); showOnly('#connectView'); return; }
   const { data } = await sb.auth.getSession();
   if (!data.session) { showOnly('#loginView'); return; }
