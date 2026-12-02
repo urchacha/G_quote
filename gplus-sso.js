@@ -62,6 +62,20 @@
     }
   };
 
+  // 기존 세션 이전: SSO 적용 전에는 앱마다 localStorage 의 'sb-<프로젝트>-auth-token' 에
+  // 세션을 저장했음. 공유 쿠키가 비어 있으면 그 세션을 쿠키로 옮겨 다시 로그인하지 않게 함.
+  // 옛 키는 항상 지움 (남겨 두면 로그아웃 후 다시 로드할 때 되살아나기 때문).
+  if (shared) {
+    try {
+      var legacy = Object.keys(localStorage).filter(function (k) { return /^sb-[a-z0-9]+-auth-token$/.test(k); });
+      legacy.forEach(function (k) {
+        var v = localStorage.getItem(k);
+        if (!cookieStorage.getItem(KEY) && v && JSON.parse(v).refresh_token) cookieStorage.setItem(KEY, v);
+        localStorage.removeItem(k);
+      });
+    } catch (e) { /* localStorage 접근 불가·손상된 값은 무시 → 로그인 화면 */ }
+  }
+
   window.GPLUS_SSO = {
     shared: shared,
     options: {
